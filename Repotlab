@@ -1,0 +1,44 @@
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+
+import arabic_reshaper
+from bidi.algorithm import get_display
+
+doc = SimpleDocTemplate("محمد_مبروك_clean.pdf", pagesize=A4,
+                        rightMargin=50, leftMargin=50, topMargin=50, bottomMargin=50)
+
+pdfmetrics.registerFont(TTFont('ArabicFont', '/path/to/arabic-font.ttf'))
+
+style = ParagraphStyle(name='Normal', fontName='ArabicFont',
+                       fontSize=16, rightIndent=0, leftIndent=0, leading=22)
+
+text = """
+الشهيد محمد مبروك
+
+ضابط شرطة مصري شجاع  
+خدم في أمن الدولة ثم الأمن الوطني  
+واجه الإرهاب حتى آخر لحظة  
+
+نشأته  
+ولد في القاهرة. تخرج من كلية الشرطة عام 1995  
+
+مسيرته المهنية  
+عمل في أمن الدولة ثم الأمن الوطني. لم يتخلّ عن واجبه  
+
+استشهاده  
+استشهد أثناء أداء عمله في مواجهة الإرهاب  
+
+قيمته  
+رمز للتضحية. قدوة في الوطنية. تُخلّد ذكراه وزارة الداخلية  
+"""
+
+reshaped = arabic_reshaper.reshape(text)
+bidi_text = get_display(reshaped)
+
+story = [Paragraph(bidi_text, style)]
+story.insert(1, Spacer(1, 20))
+
+doc.build(story)
